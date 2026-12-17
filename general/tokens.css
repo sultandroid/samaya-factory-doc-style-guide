@@ -1,0 +1,29 @@
+/* tokens.css — shared token file for Engineering Deck templates
+   Place this file alongside the HTML template and link with <link rel="stylesheet" href="tokens.css"> */
+
+:root {
+  --primary:    #0F172A;   /* navy — substance, headers, primary borders */
+  --secondary:  #0284C7;   /* sky — banner accents, secondary highlights */
+  --bg-light:   #F8FAFC;   /* very light gray — alt rows, soft backgrounds */
+  --text-main:  #1E293B;   /* near-black — body text */
+  --text-muted: #64748B;   /* halftone gray — commentary, captions, footnotes */
+  --border:     #E2E8F0;   /* light gray — table borders, dividers */
+  --accent:     #16A34A;   /* green — accept / pass markers (rare use) */
+  --fail:       #B91C1C;
+  --pass:       #15803D;
+  --warn:       #92400E;
+}
+
+/* Print fidelity helper — ensure Chrome preserves backgrounds and colors */
+@media print {
+  *, *::before, *::after {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+}
+
+/* Guidance: self-host Inter and a mono replacement via @font-face for mission-critical print fidelity.
+   Example:
+   @font-face { font-family: 'InterLocal'; src: url('./_assets/fonts/Inter-Regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+*/

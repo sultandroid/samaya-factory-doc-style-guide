@@ -1,0 +1,1977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Samaya Engineering Deck · A4 Print Template + Chart Library · Rev C02</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../../general/tokens.css">
+
+  <style>
+    /* =========================================================
+       TOKENS loaded from tokens.css (see Engineering-Deck-HTML-Style-Guide.md §2.2)
+       ========================================================= */
+
+
+    /* =========================================================
+       RESET + ROOT TYPE
+       ========================================================= */
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0; padding: 0;
+      background: #E5E7EB;
+      font-family: 'Inter', system-ui, -apple-system, Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      color: var(--text-main);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* =========================================================
+       A4 PAGE ENVELOPE
+       ========================================================= */
+    .page {
+      position: relative;
+      width: 210mm; height: 297mm;
+      padding: 12mm 16mm;
+      margin: 6mm auto;
+      background: #FFFFFF;
+      color: var(--text-main);
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+    }
+    .page:last-child { page-break-after: auto; break-after: auto; }
+    .page--landscape { width: 297mm; height: 210mm; }
+
+    @page { size: A4 portrait; margin: 0; }
+    @page :first { margin: 0; }
+
+    @media print {
+      html, body { background: #FFFFFF; }
+      .page { margin: 0; box-shadow: none; }
+
+      *, *::before, *::after {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+      }
+
+      tr, thead,
+      .strip, .flow, .snapshot, .card,
+      .alert-strip, .dc-block, .flow-node, .snapshot-card,
+      .org-tier, .gantt, .sparkline-card, .heat-grid, .hub-spoke,
+      .tier-zones, .dim-diagram, .radar-chart, .donut-card,
+      .bar-chart, .stacked-bar, .milestone-track {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      thead { display: table-header-group; }
+      tfoot { display: table-footer-group; }
+
+      h1, h2, h3 { break-after: avoid; page-break-after: avoid; }
+      a, a:visited { color: inherit; text-decoration: none; }
+      a[href]:after { content: ""; }
+    }
+
+    /* =========================================================
+       TYPOGRAPHY
+       ========================================================= */
+    h1 { font-size: 1.05rem; font-weight: 700; color: var(--primary); margin: 0 0 4px 0; }
+    h2 { font-size: 0.9rem;  font-weight: 700; color: var(--primary); margin: 0; }
+    p  { font-size: 0.58rem; color: var(--text-muted); line-height: 1.45; margin: 0 0 4px 0; }
+
+    /* =========================================================
+       BANNERS + H2 ROW
+       ========================================================= */
+    .banner {
+      display: flex; align-items: center; gap: 10px;
+      margin: 8px 0 4px 0;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 2px;
+    }
+    .banner b { font-size: 0.6rem; color: var(--primary); }
+    .banner .hint { font-size: 0.42rem; color: var(--text-muted); font-style: italic; }
+
+    .h2-row { display: flex; align-items: center; gap: 15px; margin-bottom: 0.6rem; }
+    .h2-bar { width: 10px; height: 35px; background: var(--secondary); }
+    .chip {
+      font-family: 'Menlo','Monaco',monospace; font-size: 0.45rem; font-weight: 700;
+      color: var(--text-muted); letter-spacing: 0.06em; text-transform: uppercase;
+      background: #F1F5F9; border: 1px solid #CBD5E1; padding: 2px 6px;
+      border-radius: 2px; margin-left: auto;
+    }
+
+    /* =========================================================
+       ENGINEERING STRIP (§5.1)
+       ========================================================= */
+    .strip {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--primary);
+      background: #FAFBFC;
+      padding: 5px 9px; margin: 0 0 8px 0;
+      max-width: 100%; overflow: hidden;
+    }
+    .strip-head {
+      font-family: 'Menlo','Monaco',monospace; font-size: 0.42rem;
+      color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+    .strip-grid {
+      display: grid; grid-template-columns: 90px 1fr; column-gap: 10px; row-gap: 2px;
+      font-size: 0.5rem; color: var(--text-muted); line-height: 1.45;
+    }
+    .strip-grid .tag {
+      font-family: 'Menlo','Monaco',monospace; font-size: 0.42rem;
+      letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    .strip-grid b { color: var(--text-main); }
+
+    /* =========================================================
+       SNAPSHOT CARDS (§5.4)
+       ========================================================= */
+    .snapshot {
+      display: flex; align-items: stretch; gap: 6px;
+      margin: 0 0 8px 0; max-width: 100%; overflow: hidden;
+    }
+    .snapshot-card {
+      flex: 1; min-width: 0;
+      background: #FFFFFF; border: 1px solid var(--primary);
+      border-radius: 2px; padding: 4px 6px; text-align: center;
+    }
+    .snapshot-card .label {
+      font-family: 'Menlo',monospace; font-size: 0.36rem;
+      color: var(--primary); font-weight: 700; letter-spacing: 0.06em;
+    }
+    .snapshot-card .value {
+      font-family: 'Menlo',monospace; font-size: 0.7rem;
+      color: var(--primary); font-weight: 800; line-height: 1; margin-top: 1px;
+    }
+    .snapshot-card .caption {
+      font-size: 0.36rem; color: var(--text-muted); line-height: 1.2; margin-top: 1px;
+    }
+    .snapshot-card--pass { background: #DCFCE7; border-color: #BBF7D0; }
+    .snapshot-card--pass .label, .snapshot-card--pass .value { color: var(--pass); }
+    .snapshot-card--fail { background: #FEE2E2; border-color: #FCA5A5; }
+    .snapshot-card--fail .label, .snapshot-card--fail .value { color: var(--fail); }
+    .snapshot-card--warn { background: #FEF3C7; border-color: #FDE68A; }
+    .snapshot-card--warn .label, .snapshot-card--warn .value { color: var(--warn); }
+
+    /* =========================================================
+       ENGINEERING TABLE (§5.7)
+       ========================================================= */
+    .eng-table { width: 100%; border-collapse: collapse; margin-bottom: 6px; }
+    .eng-table th {
+      padding: 4px 6px;
+      border: 1px solid var(--primary);
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 0.5rem;
+      text-align: left;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .eng-table td {
+      padding: 3px 6px;
+      border: 1px solid var(--border);
+      font-size: 0.5rem;
+      line-height: 1.35;
+      vertical-align: top;
+    }
+    .eng-table tr.alt { background: var(--bg-light); }
+
+    /* =========================================================
+       STATUS BADGES (§5.5)
+       ========================================================= */
+    .badge {
+      display: inline-block;
+      font-family: 'Menlo',monospace; font-size: 0.42rem; font-weight: 700;
+      padding: 0 5px; border-radius: 2px;
+      letter-spacing: 0.04em; white-space: nowrap;
+    }
+    .badge--pass { color: var(--pass); background: #DCFCE7; border: 1px solid #BBF7D0; }
+    .badge--fail { color: var(--fail); background: #FEE2E2; border: 1px solid #FCA5A5; }
+    .badge--warn { color: var(--warn); background: #FEF3C7; border: 1px solid #FDE68A; }
+    .badge--mute { color: var(--text-muted); background: #F1F5F9; border: 1px solid #CBD5E1; }
+
+    /* =========================================================
+       CRITICAL ALERT STRIP (§6.3)
+       ========================================================= */
+    .alert-strip {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--fail);
+      background: #FEF2F2;
+      padding: 5px 9px;
+      margin: 6px 0 0 0;
+    }
+    .alert-strip .alert-head {
+      font-family: 'Menlo','Monaco',monospace; font-size: 0.42rem;
+      color: var(--fail); letter-spacing: 0.08em; text-transform: uppercase;
+      margin-bottom: 3px; font-weight: 700;
+    }
+    .alert-strip .alert-body {
+      font-size: 0.5rem; color: var(--text-muted); line-height: 1.45;
+    }
+    .alert-strip .alert-body b { color: var(--text-main); }
+    .alert-strip .alert-body .action { color: var(--fail); font-weight: 700; }
+
+    /* =========================================================
+       PAGE HEADER + FOOTER
+       ========================================================= */
+    .pg-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 4px; margin-bottom: 8px;
+      border-bottom: 2px solid var(--primary);
+    }
+    .pg-header .proj {
+      font-family: 'Menlo','Monaco',monospace; font-size: 0.42rem;
+      color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase;
+    }
+    .pg-header .rev {
+      font-family: 'Menlo','Monaco',monospace; font-size: 0.42rem;
+      color: var(--primary); font-weight: 700; letter-spacing: 0.04em;
+    }
+    .pg-footer {
+      position: absolute; bottom: 8mm; left: 16mm; right: 16mm;
+      display: grid; grid-template-columns: 1fr 1fr 80px;
+      column-gap: 10px; align-items: center;
+      font-family: 'Menlo','Monaco',monospace; font-size: 0.38rem;
+      color: var(--text-muted); letter-spacing: 0.04em; text-transform: uppercase;
+      padding-top: 3px; border-top: 1px solid var(--border);
+    }
+    .pg-footer .dc { font-weight: 700; color: var(--primary); }
+    .pg-footer .ctx { text-align: center; }
+    .pg-footer .pg-num { text-align: right; }
+
+    /* =========================================================
+       ============= CHART LIBRARY (added Rev C02) =============
+       ========================================================= */
+
+    /* ---- LIFECYCLE FLOWCHART (§5.2) ----------------------- */
+    .flow {
+      position: relative;
+      padding: 4px 0; margin: 0 0 4px 0;
+      max-width: 100%; overflow: hidden;
+    }
+    .flow-row { display: flex; align-items: stretch; gap: 0; }
+    .flow-node {
+      flex: 1; min-width: 0;
+      background: #FFFFFF;
+      border: 1px solid var(--primary);
+      border-radius: 2px;
+      padding: 4px 6px;
+    }
+    .flow-node--terminal {
+      background: var(--primary);
+    }
+    .flow-node--terminal b { color: #FFFFFF; }
+    .flow-node--terminal .desc { color: #CBD5E1; }
+    .flow-node--terminal .step-num { color: #94A3B8; }
+    .flow-node .step-head {
+      display: flex; align-items: baseline; gap: 4px;
+    }
+    .flow-node .step-num {
+      font-family: 'Menlo', monospace; font-size: 0.4rem;
+      color: var(--text-muted); font-weight: 700;
+    }
+    .flow-node b {
+      font-size: 0.46rem; color: var(--primary);
+    }
+    .flow-node .gate-tag {
+      font-family: 'Menlo', monospace; font-size: 0.4rem; font-weight: 700;
+      color: var(--text-muted); background: #F1F5F9;
+      border: 1px solid #CBD5E1; padding: 0 3px;
+      border-radius: 2px; margin-left: auto;
+    }
+    .flow-node .desc {
+      font-size: 0.4rem; color: var(--text-muted);
+      line-height: 1.3; margin-top: 2px;
+    }
+    .flow-arrow {
+      flex: 0 0 14px; align-self: center; text-align: center;
+      font-family: 'Menlo', monospace; font-size: 0.7rem;
+      color: var(--primary); font-weight: 700;
+    }
+    .flow-reject {
+      position: relative; height: 20px; margin-top: 0;
+    }
+    .flow-reject .arrow-up {
+      position: absolute; transform: translateX(-50%);
+      font-family: 'Menlo', monospace; font-size: 0.62rem;
+      color: var(--fail); font-weight: 700; line-height: 1;
+      background: #FFFFFF; padding: 0 2px; top: 1px;
+    }
+    .flow-reject .bracket {
+      position: absolute; top: 0; height: 12px;
+      border-left: 1px dashed var(--fail);
+      border-right: 1px dashed var(--fail);
+      border-bottom: 1px dashed var(--fail);
+    }
+    .flow-reject .reject-label {
+      position: absolute; top: 7px; transform: translateX(-50%);
+      font-family: 'Menlo', monospace; font-size: 0.4rem; font-weight: 700;
+      color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase;
+      background: #FFFFFF; padding: 0 7px; line-height: 1.4; white-space: nowrap;
+    }
+
+    /* ---- ORG CHART ---------------------------------------- */
+    .org-chart { display: flex; flex-direction: column; align-items: center; gap: 14px; margin: 8px 0; }
+    .org-tier { display: flex; gap: 8px; justify-content: center; align-items: flex-start; position: relative; }
+    .org-tier::before {
+      content: ""; position: absolute; top: -10px; left: 50%; width: 70%;
+      border-top: 1px solid var(--border); transform: translateX(-50%);
+    }
+    .org-tier:first-child::before { display: none; }
+    .org-node {
+      flex: 0 0 auto; min-width: 86px;
+      background: #FFFFFF; border: 1px solid var(--primary);
+      border-radius: 2px; padding: 4px 6px; text-align: center;
+      position: relative;
+    }
+    .org-node::before {
+      content: ""; position: absolute; top: -10px; left: 50%; height: 10px;
+      border-left: 1px solid var(--border); transform: translateX(-50%);
+    }
+    .org-tier:first-child .org-node::before { display: none; }
+    .org-node--root {
+      background: var(--primary);
+    }
+    .org-node--root .name, .org-node--root .role { color: #FFFFFF; }
+    .org-node--root .name { font-weight: 700; }
+    .org-node .role {
+      font-family: 'Menlo', monospace; font-size: 0.36rem;
+      color: var(--text-muted); letter-spacing: 0.06em;
+      text-transform: uppercase; line-height: 1.1;
+    }
+    .org-node .name {
+      font-size: 0.5rem; color: var(--primary);
+      font-weight: 600; line-height: 1.2; margin-top: 1px;
+    }
+    .org-node .who {
+      font-size: 0.4rem; color: var(--text-muted);
+      line-height: 1.2; margin-top: 1px;
+    }
+
+    /* ---- RACI MATRIX -------------------------------------- */
+    .raci-table { width: 100%; border-collapse: collapse; }
+    .raci-table th, .raci-table td {
+      border: 1px solid var(--border);
+      padding: 3px 5px;
+      font-size: 0.46rem;
+      text-align: center;
+      vertical-align: middle;
+    }
+    .raci-table th {
+      background: var(--primary); color: #FFFFFF;
+      font-family: 'Menlo', monospace; font-size: 0.42rem;
+      letter-spacing: 0.06em; text-transform: uppercase; font-weight: 700;
+    }
+    .raci-table td:first-child {
+      text-align: left;
+      font-size: 0.48rem;
+      color: var(--text-main);
+      background: #FAFBFC;
+      border-left: 3px solid var(--primary);
+    }
+    .raci-cell {
+      font-family: 'Menlo', monospace; font-size: 0.5rem; font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+    .raci-R { background: #FEE2E2; color: var(--fail); }
+    .raci-A { background: var(--primary); color: #FFFFFF; }
+    .raci-C { background: #FEF3C7; color: var(--warn); }
+    .raci-I { background: #F1F5F9; color: var(--text-muted); }
+
+    /* ---- GANTT CHART -------------------------------------- */
+    .gantt {
+      display: grid;
+      grid-template-columns: 90px repeat(12, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      font-size: 0.42rem;
+    }
+    .gantt-corner, .gantt-month-head {
+      background: var(--primary); color: #FFFFFF;
+      font-family: 'Menlo', monospace; font-size: 0.38rem;
+      padding: 3px 4px;
+      text-align: center;
+      letter-spacing: 0.04em; text-transform: uppercase;
+    }
+    .gantt-corner { text-align: left; }
+    .gantt-task {
+      background: #FAFBFC;
+      padding: 3px 6px;
+      font-size: 0.44rem;
+      color: var(--text-main);
+      border-left: 3px solid var(--primary);
+      display: flex; align-items: center;
+    }
+    .gantt-task--critical { border-left-color: var(--fail); }
+    .gantt-cell {
+      background: #FFFFFF;
+      height: 14px;
+      position: relative;
+    }
+    .gantt-cell--alt { background: var(--bg-light); }
+    .gantt-bar {
+      position: absolute; top: 3px; bottom: 3px; left: 0; right: 0;
+      background: var(--primary);
+      border-radius: 1px;
+    }
+    .gantt-bar--critical { background: var(--fail); }
+    .gantt-bar--done { background: var(--pass); }
+    .gantt-milestone {
+      position: absolute; top: 50%; width: 8px; height: 8px;
+      background: var(--primary);
+      transform: translate(-50%, -50%) rotate(45deg);
+      left: 50%;
+    }
+    .gantt-milestone--complete { background: var(--pass); }
+
+    /* ---- SPARKLINE CARD ----------------------------------- */
+    .sparkline-row {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 6px; margin: 0 0 8px 0;
+    }
+    .sparkline-card {
+      background: #FFFFFF; border: 1px solid var(--border);
+      border-left: 3px solid var(--primary); border-radius: 2px;
+      padding: 5px 8px;
+    }
+    .sparkline-card .label {
+      font-family: 'Menlo', monospace; font-size: 0.38rem;
+      color: var(--text-muted); letter-spacing: 0.06em;
+      text-transform: uppercase; margin-bottom: 2px;
+    }
+    .sparkline-card .value {
+      font-family: 'Menlo', monospace; font-size: 0.85rem;
+      color: var(--primary); font-weight: 800; line-height: 1;
+    }
+    .sparkline-card .delta {
+      font-family: 'Menlo', monospace; font-size: 0.4rem;
+      letter-spacing: 0.04em; font-weight: 700;
+      margin-left: 4px;
+    }
+    .sparkline-card .delta--up { color: var(--pass); }
+    .sparkline-card .delta--down { color: var(--fail); }
+    .sparkline-card .delta--flat { color: var(--text-muted); }
+    .sparkline-card svg { display: block; width: 100%; height: 22px; margin-top: 3px; }
+
+    /* ---- MILESTONE TIMELINE ------------------------------- */
+    /* Endpoints kept at 7% / 93% so the 80px (~21mm) labels (centred via
+       translateX(-50%)) never overflow the 178mm content area. Half-label
+       width = ~5.9% of 178mm — endpoints must stay ≥ 6%. */
+    .milestone-track {
+      position: relative;
+      margin: 16px 0 14px 0;
+      padding: 0;
+      height: 60px;
+      overflow: visible;
+    }
+    .milestone-line {
+      position: absolute; left: 0; right: 0; top: 24px;
+      height: 2px; background: var(--primary);
+    }
+    .milestone-stop {
+      position: absolute; top: 17px;
+      transform: translateX(-50%);
+      width: 16px; height: 16px;
+      background: #FFFFFF;
+      border: 2px solid var(--primary);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Menlo', monospace; font-size: 0.38rem;
+      color: var(--primary); font-weight: 700;
+    }
+    .milestone-stop--done {
+      background: var(--pass); border-color: var(--pass); color: #FFFFFF;
+    }
+    .milestone-stop--current {
+      background: var(--secondary); border-color: var(--secondary); color: #FFFFFF;
+    }
+    .milestone-label {
+      position: absolute; top: 38px;
+      transform: translateX(-50%);
+      font-family: 'Menlo', monospace; font-size: 0.4rem;
+      color: var(--text-muted); text-align: center;
+      width: 76px; line-height: 1.2;
+      letter-spacing: 0.04em;
+      word-wrap: break-word;
+    }
+    .milestone-label b { color: var(--primary); font-weight: 700; display: block; }
+    .milestone-date {
+      position: absolute; bottom: 50px;
+      transform: translateX(-50%);
+      font-family: 'Menlo', monospace; font-size: 0.36rem;
+      color: var(--primary); font-weight: 700;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    /* ---- PROPORTIONAL COUNT BARS (§5.9) ------------------- */
+    .count-bar-table { width: 100%; border-collapse: collapse; }
+    .count-bar-table td {
+      padding: 3px 6px;
+      font-size: 0.48rem;
+      vertical-align: middle;
+    }
+    .count-bar-table td.label {
+      width: 90px;
+      font-family: 'Menlo', monospace; font-size: 0.42rem;
+      color: var(--primary); font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    .count-bar-track {
+      flex: 1; height: 8px;
+      background: #F1F5F9; border: 1px solid #CBD5E1;
+      position: relative; border-radius: 1px;
+    }
+    .count-bar-fill {
+      position: absolute; left: 0; top: 0; bottom: 0;
+      background: var(--text-muted); opacity: 0.55;
+    }
+    .count-bar-row { display: flex; align-items: center; gap: 6px; }
+    .count-bar-value {
+      font-family: 'Menlo', monospace; font-size: 0.55rem; font-weight: 800;
+      color: var(--primary); min-width: 26px; text-align: right;
+    }
+
+    /* ---- VERTICAL BAR CHART ------------------------------- */
+    /* Bars use fixed px heights (max 106) so value labels above them never
+       overflow the chart container. Column = 130px total, padding 4px top
+       reserves room, leaving 126px usable: value (~9px) + margin (2px) +
+       bar (max 106px) + padding-bottom = ≤ 126px. Verified no overflow. */
+    .bar-chart {
+      display: flex; align-items: flex-end; gap: 8px;
+      height: 130px;
+      padding: 4px 4px 0 4px;
+      border-bottom: 1px solid var(--primary);
+      position: relative;
+      overflow: hidden;
+    }
+    .bar-chart::before, .bar-chart::after {
+      content: ""; position: absolute; left: 4px; right: 4px;
+      border-top: 1px dashed var(--border);
+    }
+    .bar-chart::before { top: 4px; }
+    .bar-chart::after { top: calc(50% + 2px); }
+    .bar-col {
+      flex: 1; min-width: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: flex-end;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+    .bar-col .bar-value {
+      font-family: 'Menlo', monospace; font-size: 0.4rem;
+      color: var(--primary); font-weight: 700;
+      line-height: 1; margin-bottom: 2px;
+      white-space: nowrap;
+    }
+    .bar-col .bar {
+      width: 100%; max-width: 30px;
+      background: var(--primary);
+      border-radius: 1px 1px 0 0;
+      flex: 0 0 auto;
+    }
+    .bar-col .bar--secondary { background: var(--secondary); }
+    .bar-col .bar--pass { background: var(--pass); }
+    .bar-chart-labels {
+      display: flex; gap: 8px; padding: 3px 4px 0 4px;
+    }
+    .bar-chart-labels span {
+      flex: 1; text-align: center;
+      font-family: 'Menlo', monospace; font-size: 0.4rem;
+      color: var(--text-muted); letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    /* ---- DONUT CHART -------------------------------------- */
+    .donut-card {
+      display: flex; align-items: center; gap: 10px;
+      background: #FFFFFF; border: 1px solid var(--border);
+      border-left: 3px solid var(--primary); border-radius: 2px;
+      padding: 6px 9px;
+    }
+    .donut-card svg { display: block; flex: 0 0 auto; transform: rotate(-90deg); }
+    .donut-legend {
+      flex: 1; display: grid; grid-template-columns: 1fr 1fr;
+      gap: 2px 8px;
+      font-size: 0.44rem;
+    }
+    .donut-legend .item { display: flex; align-items: center; gap: 4px; }
+    .donut-legend .swatch {
+      width: 8px; height: 8px; flex: 0 0 8px;
+      border-radius: 1px;
+    }
+    .donut-legend .item .name {
+      flex: 1; color: var(--text-main);
+    }
+    .donut-legend .item .pct {
+      font-family: 'Menlo', monospace; font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* ---- STACKED PROGRESS BAR ----------------------------- */
+    .stacked-table { width: 100%; border-collapse: collapse; }
+    .stacked-table td { padding: 3px 6px; font-size: 0.46rem; vertical-align: middle; }
+    .stacked-table td.label {
+      width: 90px;
+      font-family: 'Menlo', monospace; font-size: 0.42rem;
+      color: var(--primary); font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    .stacked-bar {
+      display: flex; height: 14px;
+      border: 1px solid var(--border);
+      border-radius: 1px; overflow: hidden;
+      background: var(--bg-light);
+    }
+    .stacked-seg {
+      height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Menlo', monospace; font-size: 0.36rem;
+      color: #FFFFFF; font-weight: 700;
+      letter-spacing: 0.04em;
+      border-right: 1px solid rgba(255,255,255,0.3);
+      white-space: nowrap;
+      overflow: hidden;
+      min-width: 0;
+    }
+    .stacked-seg:last-child { border-right: none; }
+    .stacked-seg--done { background: var(--pass); }
+    .stacked-seg--progress { background: var(--secondary); }
+    .stacked-seg--open { background: var(--warn); }
+    .stacked-seg--blocked { background: var(--fail); }
+
+    /* ---- RISK HEAT-MAP 5x5 -------------------------------- */
+    .heat-wrap { display: flex; align-items: stretch; gap: 6px; }
+    .heat-y-axis {
+      writing-mode: vertical-rl; transform: rotate(180deg);
+      font-family: 'Menlo', monospace; font-size: 0.4rem;
+      color: var(--text-muted); letter-spacing: 0.06em;
+      text-transform: uppercase; align-self: center;
+      padding: 0 2px;
+    }
+    .heat-grid {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: 18px repeat(5, 32px);
+      grid-template-rows: repeat(5, 28px) 14px;
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      position: relative;
+    }
+    .heat-cell {
+      background: #FFFFFF;
+      padding: 2px;
+      font-family: 'Menlo', monospace; font-size: 0.4rem;
+      color: var(--text-muted); font-weight: 700;
+      letter-spacing: 0.04em;
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .heat-y { background: var(--bg-light); border-right: 1px solid var(--border); }
+    .heat-x { background: var(--bg-light); border-top: 1px solid var(--border); }
+    .heat-cell--low { background: #DCFCE7; color: var(--pass); }
+    .heat-cell--med { background: #FEF3C7; color: var(--warn); }
+    .heat-cell--high { background: #FED7AA; color: #9A3412; }
+    .heat-cell--crit { background: #FEE2E2; color: var(--fail); }
+    .heat-dot {
+      width: 14px; height: 14px;
+      background: var(--primary); color: #FFFFFF;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Menlo', monospace; font-size: 0.36rem; font-weight: 800;
+      border: 1.5px solid #FFFFFF;
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+    .heat-legend {
+      display: flex; gap: 10px; margin-top: 6px;
+      font-family: 'Menlo', monospace; font-size: 0.38rem;
+      color: var(--text-muted); letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .heat-legend .item { display: flex; align-items: center; gap: 4px; }
+    .heat-legend .sw { width: 10px; height: 10px; border: 1px solid var(--border); }
+
+    /* ---- SIGN-OFF HEAT-MAP / MATRIX ----------------------- */
+    .signoff-table { width: 100%; border-collapse: collapse; }
+    .signoff-table th, .signoff-table td {
+      border: 1px solid var(--border);
+      padding: 3px 4px;
+      font-size: 0.44rem;
+      text-align: center;
+    }
+    .signoff-table th {
+      background: var(--primary); color: #FFFFFF;
+      font-family: 'Menlo', monospace; font-size: 0.4rem;
+      letter-spacing: 0.06em; text-transform: uppercase; font-weight: 700;
+    }
+    .signoff-table td:first-child {
+      text-align: left;
+      font-size: 0.46rem;
+      color: var(--text-main);
+      background: #FAFBFC;
+      border-left: 3px solid var(--primary);
+      font-family: 'Inter', sans-serif;
+    }
+    .signoff-mark {
+      font-family: 'Menlo', monospace; font-weight: 800; font-size: 0.5rem;
+    }
+
+    /* ---- HUB-AND-SPOKE COORDINATION ----------------------- */
+    .hub-spoke {
+      width: 100%; max-width: 280px;
+      display: block; margin: 4px auto;
+    }
+    .hub-spoke text {
+      font-family: 'Menlo', monospace; font-size: 6px;
+      fill: var(--primary); font-weight: 700;
+      letter-spacing: 0.04em; text-transform: uppercase;
+    }
+    .hub-spoke .center-label {
+      font-size: 7px; fill: #FFFFFF;
+    }
+    .hub-spoke .spoke-line {
+      stroke: var(--text-muted); stroke-width: 0.6; fill: none;
+    }
+    .hub-spoke .spoke-line--critical {
+      stroke: var(--fail); stroke-width: 1; stroke-dasharray: 2 1.5;
+    }
+    .hub-spoke circle.node {
+      fill: #FFFFFF; stroke: var(--primary); stroke-width: 1;
+    }
+    .hub-spoke circle.node--critical { stroke: var(--fail); }
+    .hub-spoke circle.hub { fill: var(--primary); }
+
+    /* ---- TIER ZONES (concentric) -------------------------- */
+    .tier-zones {
+      width: 100%; max-width: 240px;
+      display: block; margin: 4px auto;
+    }
+    .tier-zones text {
+      font-family: 'Menlo', monospace; font-size: 6px;
+      fill: var(--text-muted); font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    .tier-zones .tier-label { fill: var(--primary); }
+    .tier-zones circle.zone-a { fill: #FEE2E2; stroke: var(--fail); stroke-width: 0.8; }
+    .tier-zones circle.zone-b { fill: #FEF3C7; stroke: var(--warn); stroke-width: 0.8; }
+    .tier-zones circle.zone-c { fill: #DCFCE7; stroke: var(--pass); stroke-width: 0.8; }
+    .tier-zones .object { fill: var(--primary); }
+
+    /* ---- DIMENSION / DATUM DIAGRAM ------------------------ */
+    .dim-diagram {
+      width: 100%; max-width: 340px;
+      display: block; margin: 4px auto;
+    }
+    .dim-diagram .object {
+      fill: #FAFBFC; stroke: var(--primary); stroke-width: 1.2;
+    }
+    .dim-diagram .dim-line {
+      stroke: var(--text-muted); stroke-width: 0.6; fill: none;
+    }
+    .dim-diagram .dim-arrow {
+      fill: var(--text-muted);
+    }
+    .dim-diagram .datum-tri {
+      fill: var(--primary);
+    }
+    .dim-diagram text {
+      font-family: 'Menlo', monospace; font-size: 6.5px;
+      fill: var(--text-main); font-weight: 700;
+    }
+    .dim-diagram text.datum-label {
+      fill: var(--primary); font-size: 7px;
+    }
+    .dim-diagram text.dim-value {
+      fill: var(--primary);
+    }
+
+    /* ---- RADAR / SPIDER CHART ----------------------------- */
+    .radar-chart {
+      width: 100%; max-width: 220px;
+      display: block; margin: 4px auto;
+    }
+    .radar-chart .web {
+      fill: none; stroke: var(--border); stroke-width: 0.5;
+    }
+    .radar-chart .axis {
+      stroke: var(--border); stroke-width: 0.5;
+    }
+    .radar-chart .target {
+      fill: rgba(2, 132, 199, 0.06);
+      stroke: var(--secondary); stroke-width: 0.8;
+      stroke-dasharray: 2 1.5;
+    }
+    .radar-chart .actual {
+      fill: rgba(15, 23, 42, 0.18);
+      stroke: var(--primary); stroke-width: 1;
+    }
+    .radar-chart text {
+      font-family: 'Menlo', monospace; font-size: 6px;
+      fill: var(--primary); font-weight: 700;
+      letter-spacing: 0.04em; text-transform: uppercase;
+    }
+
+    /* ---- GRID LAYOUT HELPERS ----------------------------- */
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .col-pad { padding: 0; }
+
+    /* ---- CHART LEGEND --------------------------------------*/
+    .chart-legend {
+      display: flex; flex-wrap: wrap; gap: 10px;
+      margin-top: 4px;
+      font-family: 'Menlo', monospace; font-size: 0.38rem;
+      color: var(--text-muted); letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .chart-legend .item { display: flex; align-items: center; gap: 4px; }
+    .chart-legend .sw { width: 10px; height: 4px; }
+  </style>
+</head>
+<body>
+
+  <!-- =====================================================================
+       PAGE 1 — Patterns: snapshot, strip, severity-striped table, alert
+       ===================================================================== -->
+  <div class="page">
+
+    <div class="pg-header">
+      <span class="proj">Project Code · Document Title · Section Context</span>
+      <span class="rev">Rev C02 · 2026-05-15</span>
+    </div>
+
+    <h1>1. Section One — Print Template + Chart Library</h1>
+
+    <div class="h2-row" style="margin-top: 10px;">
+      <div class="h2-bar"></div>
+      <h2>1.1 Sub-section with Disposition Chip</h2>
+      <span class="chip" title="Disposition matrix reference">1.4 &middot; 15 &middot; A10</span>
+    </div>
+
+    <p>
+      Working A4-portrait template embodying every core pattern and chart type referenced
+      in the Engineering Deck Style Guide. Pages 1–6 cover patterns (this page),
+      process &amp; hierarchy (p.2), schedules (p.3), distributions (p.4), matrices (p.5),
+      and geometric / specialized (p.6). Open in Chrome → ⌘P → Margins: None, Background
+      graphics: ON to verify print fidelity.
+    </p>
+
+    <!-- Snapshot strip -->
+    <div class="banner">
+      <b>1.0 Section Snapshot</b>
+      <span class="hint">at-a-glance summary · demo only</span>
+    </div>
+    <div class="snapshot">
+      <div class="snapshot-card">
+        <div class="label">TOTAL</div>
+        <div class="value">&ge;235</div>
+        <div class="caption">deliverables in scope</div>
+      </div>
+      <div class="snapshot-card snapshot-card--pass">
+        <div class="label">CLOSED</div>
+        <div class="value">187</div>
+        <div class="caption">approved / signed off</div>
+      </div>
+      <div class="snapshot-card snapshot-card--warn">
+        <div class="label">OPEN</div>
+        <div class="value">42</div>
+        <div class="caption">in-progress this rev</div>
+      </div>
+      <div class="snapshot-card snapshot-card--fail">
+        <div class="label">CRITICAL</div>
+        <div class="value">6</div>
+        <div class="caption">P1 · needs action</div>
+      </div>
+    </div>
+
+    <!-- Engineering strip -->
+    <div class="banner">
+      <b>1.2 Reference Baseline</b>
+      <span class="hint">applicable standards · project context</span>
+    </div>
+    <div class="strip">
+      <div class="strip-head">Reference Baseline — Menlo Halftone Uppercase</div>
+      <div class="strip-grid">
+        <span class="tag">SCOPE</span>
+        <span><b>Aseer Museum DMP Rev C03</b> · design management plan for the cultural-commission contract.</span>
+        <span class="tag">RIBA STAGE</span>
+        <span><b>Stage 4 (Technical Design)</b> · closing into Stage 5 mobilisation.</span>
+        <span class="tag">CITATION</span>
+        <span>SoW §6.20 · ER §3.7 · BoQ §NNN. Three-axis scope trace per §10.1.</span>
+      </div>
+    </div>
+
+    <!-- Engineering table with severity stripes -->
+    <div class="banner">
+      <b>1.3 Register Sample (severity-striped rows)</b>
+      <span class="hint">§5.7 + §5.8 patterns</span>
+    </div>
+    <table class="eng-table">
+      <thead>
+        <tr>
+          <th style="width: 60px;">REF</th>
+          <th>ITEM</th>
+          <th style="width: 70px;">OWNER</th>
+          <th style="width: 80px;">STATUS</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="border-left: 3px solid var(--pass); font-family: 'Menlo', monospace;">R-001</td>
+          <td>Document Control Block reviewed · <b>aligned to template</b>.</td>
+          <td>Samaya DC</td>
+          <td><span class="badge badge--pass">&#10003; Compliant</span></td>
+        </tr>
+        <tr class="alt">
+          <td style="border-left: 3px solid var(--warn); font-family: 'Menlo', monospace;">R-002</td>
+          <td>Comment Disposition Matrix · <b>partial coverage on Sec 6.5</b>.</td>
+          <td>NRS Lead</td>
+          <td><span class="badge badge--warn">&#9679; Partial</span></td>
+        </tr>
+        <tr>
+          <td style="border-left: 3px solid var(--fail); font-family: 'Menlo', monospace;">R-003</td>
+          <td>Authority Submissions register · <b>3 items not yet received from MoC</b>.</td>
+          <td>PMC ACE</td>
+          <td><span class="badge badge--fail">&#10007; Not received</span></td>
+        </tr>
+        <tr class="alt">
+          <td style="border-left: 3px solid var(--text-muted); font-family: 'Menlo', monospace;">R-004</td>
+          <td>Programme baseline · <b>embedded in DMP Appx D</b>.</td>
+          <td>Samaya PM</td>
+          <td><span class="badge badge--mute">&ndash; Embedded</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="alert-strip">
+      <div class="alert-head">&#9888; Critical — Authority submission gap</div>
+      <div class="alert-body">
+        Three MoC submission acknowledgements outstanding for Sec 13.4 ·
+        <b>blocks Stage 4 sign-off</b> ·
+        <span class="action">Action:</span> chase PMC ACE liaison and log in RFI register by 2026-05-20.
+      </div>
+    </div>
+
+    <div class="pg-footer">
+      <span class="dc">SAM-TPL-A4-001 · Rev C02 · TEMPLATE · 2026-05-15 · Samaya Technical Office</span>
+      <span class="ctx">Section 1 · Patterns</span>
+      <span class="pg-num">p.01 / 06</span>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       PAGE 2 — Process & Hierarchy: lifecycle flow, org chart, RACI
+       ===================================================================== -->
+  <div class="page">
+
+    <div class="pg-header">
+      <span class="proj">Project Code · Document Title · Section Context</span>
+      <span class="rev">Rev C02 · 2026-05-15</span>
+    </div>
+
+    <h1>2. Process &amp; Hierarchy Charts</h1>
+
+    <!-- LIFECYCLE FLOWCHART -->
+    <div class="banner">
+      <b>2.1 Lifecycle Flowchart (§5.2)</b>
+      <span class="hint">5 nodes · start → terminal · reject loop on Decision gate</span>
+    </div>
+    <div class="flow">
+      <div class="flow-row">
+        <div class="flow-node">
+          <div class="step-head">
+            <span class="step-num">01</span>
+            <b>Initiate</b>
+          </div>
+          <div class="desc">Brief received · scope clarified · team mobilised.</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node">
+          <div class="step-head">
+            <span class="step-num">02</span>
+            <b>Design</b>
+          </div>
+          <div class="desc">Drawings issued · interfaces coordinated.</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node">
+          <div class="step-head">
+            <span class="step-num">03</span>
+            <b>Review</b>
+            <span class="gate-tag">DEC</span>
+          </div>
+          <div class="desc">PMC + Consultant review · pass / fail gate.</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node">
+          <div class="step-head">
+            <span class="step-num">04</span>
+            <b>Approval</b>
+          </div>
+          <div class="desc">NOCs collected · authority sign-off logged.</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node flow-node--terminal">
+          <div class="step-head">
+            <span class="step-num">05</span>
+            <b>Issued</b>
+          </div>
+          <div class="desc"><b style="color:#15803D;">CLOSED</b> · IFC + archived.</div>
+        </div>
+      </div>
+
+      <!-- Reject loop: node 03 (centre, ~50%) back to node 02 (~30%) -->
+      <div class="flow-reject">
+        <div class="arrow-up" style="left: 30%;">↑</div>
+        <div class="bracket" style="left: 30%; right: 50%;"></div>
+        <div class="reject-label" style="left: 40%;">Reject · revise (back to step 02)</div>
+      </div>
+    </div>
+
+    <!-- ORG CHART -->
+    <div class="banner">
+      <b>2.2 Organisation Chart (3-tier)</b>
+      <span class="hint">Project Director → Discipline Leads → Specialists</span>
+    </div>
+    <div class="org-chart">
+      <div class="org-tier">
+        <div class="org-node org-node--root">
+          <div class="role">Project Director</div>
+          <div class="name">M. Sultan</div>
+        </div>
+      </div>
+      <div class="org-tier">
+        <div class="org-node">
+          <div class="role">Design Lead</div>
+          <div class="name">Arch / Int.</div>
+          <div class="who">NRS</div>
+        </div>
+        <div class="org-node">
+          <div class="role">Commercial</div>
+          <div class="name">QS / BoQ</div>
+          <div class="who">Samaya</div>
+        </div>
+        <div class="org-node">
+          <div class="role">QA / HSE</div>
+          <div class="name">Quality</div>
+          <div class="who">Samaya</div>
+        </div>
+        <div class="org-node">
+          <div class="role">Programme</div>
+          <div class="name">P6 Planner</div>
+          <div class="who">Samaya</div>
+        </div>
+      </div>
+      <div class="org-tier">
+        <div class="org-node">
+          <div class="role">Specialist</div>
+          <div class="name">Lighting</div>
+          <div class="who">SC-02</div>
+        </div>
+        <div class="org-node">
+          <div class="role">Specialist</div>
+          <div class="name">Acoustic</div>
+          <div class="who">SC-05</div>
+        </div>
+        <div class="org-node">
+          <div class="role">Specialist</div>
+          <div class="name">Setworks</div>
+          <div class="who">SC-06</div>
+        </div>
+        <div class="org-node">
+          <div class="role">Specialist</div>
+          <div class="name">Graphics</div>
+          <div class="who">SC-08</div>
+        </div>
+        <div class="org-node">
+          <div class="role">Specialist</div>
+          <div class="name">AV / IT</div>
+          <div class="who">SC-10</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RACI MATRIX -->
+    <div class="banner">
+      <b>2.3 RACI Matrix</b>
+      <span class="hint">R Responsible · A Accountable · C Consulted · I Informed</span>
+    </div>
+    <table class="raci-table">
+      <thead>
+        <tr>
+          <th style="width: 32%; text-align: left;">Activity</th>
+          <th>Director</th>
+          <th>Design</th>
+          <th>QA</th>
+          <th>Programme</th>
+          <th>Subcons</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Define scope &amp; brief</td>
+          <td class="raci-cell raci-A">A</td>
+          <td class="raci-cell raci-R">R</td>
+          <td class="raci-cell raci-C">C</td>
+          <td class="raci-cell raci-I">I</td>
+          <td class="raci-cell raci-I">I</td>
+        </tr>
+        <tr>
+          <td>Issue technical design</td>
+          <td class="raci-cell raci-I">I</td>
+          <td class="raci-cell raci-A">A</td>
+          <td class="raci-cell raci-C">C</td>
+          <td class="raci-cell raci-C">C</td>
+          <td class="raci-cell raci-R">R</td>
+        </tr>
+        <tr>
+          <td>QA &amp; sign-off</td>
+          <td class="raci-cell raci-I">I</td>
+          <td class="raci-cell raci-C">C</td>
+          <td class="raci-cell raci-A">A</td>
+          <td class="raci-cell raci-I">I</td>
+          <td class="raci-cell raci-R">R</td>
+        </tr>
+        <tr>
+          <td>Programme update</td>
+          <td class="raci-cell raci-C">C</td>
+          <td class="raci-cell raci-I">I</td>
+          <td class="raci-cell raci-I">I</td>
+          <td class="raci-cell raci-A">A</td>
+          <td class="raci-cell raci-R">R</td>
+        </tr>
+        <tr>
+          <td>Authority submissions</td>
+          <td class="raci-cell raci-A">A</td>
+          <td class="raci-cell raci-R">R</td>
+          <td class="raci-cell raci-C">C</td>
+          <td class="raci-cell raci-I">I</td>
+          <td class="raci-cell raci-I">I</td>
+        </tr>
+        <tr>
+          <td>Risk register review</td>
+          <td class="raci-cell raci-A">A</td>
+          <td class="raci-cell raci-C">C</td>
+          <td class="raci-cell raci-R">R</td>
+          <td class="raci-cell raci-C">C</td>
+          <td class="raci-cell raci-I">I</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="pg-footer">
+      <span class="dc">SAM-TPL-A4-001 · Rev C02 · TEMPLATE · 2026-05-15 · Samaya Technical Office</span>
+      <span class="ctx">Section 2 · Process &amp; Hierarchy</span>
+      <span class="pg-num">p.02 / 06</span>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       PAGE 3 — Schedules: Gantt, Sparklines, Milestone Timeline
+       ===================================================================== -->
+  <div class="page">
+
+    <div class="pg-header">
+      <span class="proj">Project Code · Document Title · Section Context</span>
+      <span class="rev">Rev C02 · 2026-05-15</span>
+    </div>
+
+    <h1>3. Schedules &amp; Time</h1>
+
+    <!-- PROGRAMME GANTT -->
+    <div class="banner">
+      <b>3.1 Programme Gantt (12-month horizon)</b>
+      <span class="hint">red rule = critical path · diamonds = milestones</span>
+    </div>
+    <div class="gantt">
+      <div class="gantt-corner">Task</div>
+      <div class="gantt-month-head">M1</div>
+      <div class="gantt-month-head">M2</div>
+      <div class="gantt-month-head">M3</div>
+      <div class="gantt-month-head">M4</div>
+      <div class="gantt-month-head">M5</div>
+      <div class="gantt-month-head">M6</div>
+      <div class="gantt-month-head">M7</div>
+      <div class="gantt-month-head">M8</div>
+      <div class="gantt-month-head">M9</div>
+      <div class="gantt-month-head">M10</div>
+      <div class="gantt-month-head">M11</div>
+      <div class="gantt-month-head">M12</div>
+
+      <!-- Row 1: Mobilization M1-M2 -->
+      <div class="gantt-task">Mobilization</div>
+      <div class="gantt-cell"><div class="gantt-bar gantt-bar--done"></div></div>
+      <div class="gantt-cell"><div class="gantt-bar gantt-bar--done"></div></div>
+      <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+      <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+      <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+      <div class="gantt-cell"></div>
+
+      <!-- Row 2: Design Stage 4 M2-M5 -->
+      <div class="gantt-task">Design Stage 4</div>
+      <div class="gantt-cell"></div>
+      <div class="gantt-cell"><div class="gantt-bar gantt-bar--done"></div></div>
+      <div class="gantt-cell"><div class="gantt-bar gantt-bar--done"></div></div>
+      <div class="gantt-cell"><div class="gantt-bar"></div></div>
+      <div class="gantt-cell"><div class="gantt-bar"></div></div>
+      <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+      <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+      <div class="gantt-cell"></div>
+
+      <!-- Row 3: Authority NOCs M3-M7 (with milestones) -->
+      <div class="gantt-task">Authority NOCs</div>
+      <div class="gantt-cell"></div><div class="gantt-cell"></div>
+      <div class="gantt-cell"><div class="gantt-bar"></div></div>
+      <div class="gantt-cell"><div class="gantt-bar"></div></div>
+      <div class="gantt-cell"><div class="gantt-bar"></div><div class="gantt-milestone gantt-milestone--complete"></div></div>
+      <div class="gantt-cell"><div class="gantt-bar"></div></div>
+      <div class="gantt-cell"><div class="gantt-bar"></div><div class="gantt-milestone"></div></div>
+      <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+      <div class="gantt-cell"></div><div class="gantt-cell"></div>
+
+      <!-- Row 4: Procurement M5-M9 -->
+      <div class="gantt-task">Procurement</div>
+      <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+      <div class="gantt-cell"><div class="gantt-bar"></div></div>
+      <div class="gantt-cell"><div class="gantt-bar"></div></div>
+      <div class="gantt-cell"><div class="gantt-bar"></div></div>
+      <div class="gantt-cell"><div class="gantt-bar"></div></div>
+      <div class="gantt-cell"><div class="gantt-bar"></div></div>
+      <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+
+      <!-- Row 5: FAT M8-M9 -->
+      <div class="gantt-task">FAT</div>
+      <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+      <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+      <div class="gantt-cell"><div class="gantt-bar"></div></div>
+      <div class="gantt-cell"><div class="gantt-bar"></div></div>
+      <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+
+      <!-- Row 6: Site Setup M7-M8 -->
+      <div class="gantt-task">Site Setup</div>
+      <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+      <div class="gantt-cell"></div><div class="gantt-cell"></div>
+      <div class="gantt-cell"><div class="gantt-bar"></div></div>
+      <div class="gantt-cell"><div class="gantt-bar"></div></div>
+      <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+      <div class="gantt-cell"></div>
+
+      <!-- Row 7: Install Phase 1 M9-M11 (critical) -->
+      <div class="gantt-task gantt-task--critical">Install Phase 1</div>
+      <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+      <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+      <div class="gantt-cell"><div class="gantt-bar gantt-bar--critical"></div></div>
+      <div class="gantt-cell"><div class="gantt-bar gantt-bar--critical"></div></div>
+      <div class="gantt-cell"><div class="gantt-bar gantt-bar--critical"></div></div>
+      <div class="gantt-cell"></div>
+
+      <!-- Row 8: Install Phase 2 M10-M12 (critical) -->
+      <div class="gantt-task gantt-task--critical">Install Phase 2</div>
+      <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+      <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+      <div class="gantt-cell"></div>
+      <div class="gantt-cell"><div class="gantt-bar gantt-bar--critical"></div></div>
+      <div class="gantt-cell"><div class="gantt-bar gantt-bar--critical"></div></div>
+      <div class="gantt-cell"><div class="gantt-bar gantt-bar--critical"></div></div>
+
+      <!-- Row 9: Commissioning M11-M12 -->
+      <div class="gantt-task">Commissioning</div>
+      <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+      <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+      <div class="gantt-cell"></div><div class="gantt-cell"></div>
+      <div class="gantt-cell"><div class="gantt-bar"></div></div>
+      <div class="gantt-cell"><div class="gantt-bar"></div></div>
+
+      <!-- Row 10: Handover M12 -->
+      <div class="gantt-task">Handover</div>
+      <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+      <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+      <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+      <div class="gantt-cell"><div class="gantt-bar"></div><div class="gantt-milestone"></div></div>
+    </div>
+    <div class="chart-legend">
+      <span class="item"><span class="sw" style="background: var(--pass);"></span>Done</span>
+      <span class="item"><span class="sw" style="background: var(--primary);"></span>Planned</span>
+      <span class="item"><span class="sw" style="background: var(--fail);"></span>Critical Path</span>
+      <span class="item">◆ Milestone</span>
+    </div>
+
+    <!-- SPARKLINES -->
+    <div class="banner">
+      <b>3.2 Trend Sparklines (KPI mini-charts)</b>
+      <span class="hint">last 12 weeks · delta vs previous quarter</span>
+    </div>
+    <div class="sparkline-row">
+      <div class="sparkline-card">
+        <div class="label">RFI Cadence</div>
+        <div class="value">28<span class="delta delta--up">▲ 12%</span></div>
+        <svg viewBox="0 0 80 22" preserveAspectRatio="none" aria-hidden="true">
+          <polyline points="2,16 9,14 16,15 23,12 30,13 37,10 44,11 51,8 58,9 65,6 72,7 78,4"
+                    fill="none" stroke="#0F172A" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="sparkline-card">
+        <div class="label">Submissions</div>
+        <div class="value">147<span class="delta delta--up">▲ 8%</span></div>
+        <svg viewBox="0 0 80 22" preserveAspectRatio="none" aria-hidden="true">
+          <polyline points="2,14 9,13 16,11 23,12 30,9 37,10 44,8 51,9 58,6 65,7 72,5 78,4"
+                    fill="none" stroke="#0F172A" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="sparkline-card">
+        <div class="label">Open NCRs</div>
+        <div class="value">6<span class="delta delta--down">▼ 33%</span></div>
+        <svg viewBox="0 0 80 22" preserveAspectRatio="none" aria-hidden="true">
+          <polyline points="2,4 9,5 16,6 23,5 30,8 37,9 44,11 51,10 58,13 65,14 72,15 78,17"
+                    fill="none" stroke="#15803D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="sparkline-card">
+        <div class="label">Defects</div>
+        <div class="value">12<span class="delta delta--flat">— flat</span></div>
+        <svg viewBox="0 0 80 22" preserveAspectRatio="none" aria-hidden="true">
+          <polyline points="2,11 9,10 16,12 23,11 30,12 37,10 44,11 51,12 58,11 65,12 72,10 78,11"
+                    fill="none" stroke="#64748B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- MILESTONE TIMELINE -->
+    <div class="banner">
+      <b>3.3 Milestone Timeline (RIBA stage gates)</b>
+      <span class="hint">project lifeline · green = passed · blue = current</span>
+    </div>
+    <div class="milestone-track">
+      <div class="milestone-line"></div>
+
+      <div class="milestone-date" style="left: 8%;">2025-Q4</div>
+      <div class="milestone-stop milestone-stop--done" style="left: 8%;">G0</div>
+      <div class="milestone-label" style="left: 8%;"><b>Brief</b>Stage 0</div>
+
+      <div class="milestone-date" style="left: 25%;">2026-Q1</div>
+      <div class="milestone-stop milestone-stop--done" style="left: 25%;">G2</div>
+      <div class="milestone-label" style="left: 25%;"><b>Concept</b>Stage 2</div>
+
+      <div class="milestone-date" style="left: 45%;">2026-Q2</div>
+      <div class="milestone-stop milestone-stop--current" style="left: 45%;">G4</div>
+      <div class="milestone-label" style="left: 45%;"><b>Tech Design</b>Stage 4</div>
+
+      <div class="milestone-date" style="left: 65%;">2026-Q3</div>
+      <div class="milestone-stop" style="left: 65%;">G5</div>
+      <div class="milestone-label" style="left: 65%;"><b>Mfg + Const</b>Stage 5</div>
+
+      <div class="milestone-date" style="left: 85%;">2026-Q4</div>
+      <div class="milestone-stop" style="left: 85%;">G6</div>
+      <div class="milestone-label" style="left: 85%;"><b>Handover</b>Stage 6</div>
+
+      <div class="milestone-date" style="left: 92%;">2027-Q1</div>
+      <div class="milestone-stop" style="left: 92%;">G7</div>
+      <div class="milestone-label" style="left: 92%;"><b>In Use</b>Stage 7</div>
+    </div>
+
+    <div class="pg-footer">
+      <span class="dc">SAM-TPL-A4-001 · Rev C02 · TEMPLATE · 2026-05-15 · Samaya Technical Office</span>
+      <span class="ctx">Section 3 · Schedules &amp; Time</span>
+      <span class="pg-num">p.03 / 06</span>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       PAGE 4 — Distributions: count bars, vertical bars, donut, stacked
+       ===================================================================== -->
+  <div class="page">
+
+    <div class="pg-header">
+      <span class="proj">Project Code · Document Title · Section Context</span>
+      <span class="rev">Rev C02 · 2026-05-15</span>
+    </div>
+
+    <h1>4. Distributions &amp; Counts</h1>
+
+    <div class="row-2">
+      <!-- COUNT BARS -->
+      <div>
+        <div class="banner">
+          <b>4.1 Drawings by Discipline (§5.9)</b>
+          <span class="hint">proportional halftone bars</span>
+        </div>
+        <table class="count-bar-table">
+          <tbody>
+            <tr>
+              <td class="label">ARCH</td>
+              <td>
+                <div class="count-bar-row">
+                  <div class="count-bar-track"><div class="count-bar-fill" style="width: 100%;"></div></div>
+                  <span class="count-bar-value">47</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td class="label">STRUCT</td>
+              <td>
+                <div class="count-bar-row">
+                  <div class="count-bar-track"><div class="count-bar-fill" style="width: 68%;"></div></div>
+                  <span class="count-bar-value">32</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td class="label">MEP</td>
+              <td>
+                <div class="count-bar-row">
+                  <div class="count-bar-track"><div class="count-bar-fill" style="width: 60%;"></div></div>
+                  <span class="count-bar-value">28</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td class="label">IT / AV</td>
+              <td>
+                <div class="count-bar-row">
+                  <div class="count-bar-track"><div class="count-bar-fill" style="width: 26%;"></div></div>
+                  <span class="count-bar-value">12</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td class="label">LDS</td>
+              <td>
+                <div class="count-bar-row">
+                  <div class="count-bar-track"><div class="count-bar-fill" style="width: 17%;"></div></div>
+                  <span class="count-bar-value">8</span>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- VERTICAL BAR CHART -->
+      <div>
+        <div class="banner">
+          <b>4.2 Submissions per RIBA Stage</b>
+          <span class="hint">counts since project mobilisation</span>
+        </div>
+        <div class="bar-chart">
+          <div class="bar-col"><span class="bar-value">5</span><div class="bar" style="height: 19px;"></div></div>
+          <div class="bar-col"><span class="bar-value">12</span><div class="bar" style="height: 46px;"></div></div>
+          <div class="bar-col"><span class="bar-value">18</span><div class="bar" style="height: 68px;"></div></div>
+          <div class="bar-col"><span class="bar-value">22</span><div class="bar bar--secondary" style="height: 84px;"></div></div>
+          <div class="bar-col"><span class="bar-value">28</span><div class="bar bar--secondary" style="height: 106px;"></div></div>
+          <div class="bar-col"><span class="bar-value">14</span><div class="bar" style="height: 53px;"></div></div>
+        </div>
+        <div class="bar-chart-labels">
+          <span>S0</span><span>S1</span><span>S2</span><span>S3</span><span>S4</span><span>S5</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- DONUT CHART -->
+    <div class="banner">
+      <b>4.3 Deliverable Status (donut, 4-segment)</b>
+      <span class="hint">live register snapshot · 2026-05-15</span>
+    </div>
+    <div class="donut-card">
+      <!--
+        Donut math: circumference = 2 * π * r = 2 * π * 28 ≈ 175.93
+        Segments (% → dash length out of 175.93):
+          Approved 60% → 105.56
+          In review 22% → 38.70
+          Open 12%      → 21.11
+          Critical 6%   → 10.56
+        Each segment uses a separate <circle> with stroke-dasharray and dashoffset.
+      -->
+      <svg width="80" height="80" viewBox="0 0 80 80" aria-hidden="true">
+        <circle cx="40" cy="40" r="28" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="14"/>
+        <!-- Approved 60% : offset 0 -->
+        <circle cx="40" cy="40" r="28" fill="none" stroke="#15803D" stroke-width="14"
+                stroke-dasharray="105.56 175.93" stroke-dashoffset="0"/>
+        <!-- In review 22% : offset -105.56 -->
+        <circle cx="40" cy="40" r="28" fill="none" stroke="#0284C7" stroke-width="14"
+                stroke-dasharray="38.70 175.93" stroke-dashoffset="-105.56"/>
+        <!-- Open 12% : offset -144.26 -->
+        <circle cx="40" cy="40" r="28" fill="none" stroke="#92400E" stroke-width="14"
+                stroke-dasharray="21.11 175.93" stroke-dashoffset="-144.26"/>
+        <!-- Critical 6% : offset -165.37 -->
+        <circle cx="40" cy="40" r="28" fill="none" stroke="#B91C1C" stroke-width="14"
+                stroke-dasharray="10.56 175.93" stroke-dashoffset="-165.37"/>
+      </svg>
+      <div class="donut-legend">
+        <div class="item"><span class="swatch" style="background: #15803D;"></span><span class="name">Approved</span><span class="pct">60%</span></div>
+        <div class="item"><span class="swatch" style="background: #0284C7;"></span><span class="name">In review</span><span class="pct">22%</span></div>
+        <div class="item"><span class="swatch" style="background: #92400E;"></span><span class="name">Open</span><span class="pct">12%</span></div>
+        <div class="item"><span class="swatch" style="background: #B91C1C;"></span><span class="name">Critical</span><span class="pct">6%</span></div>
+      </div>
+    </div>
+
+    <!-- STACKED PROGRESS BAR -->
+    <div class="banner">
+      <b>4.4 % Complete by Discipline (stacked progress)</b>
+      <span class="hint">green = done · blue = in progress · amber = open · red = blocked</span>
+    </div>
+    <table class="stacked-table">
+      <tbody>
+        <tr>
+          <td class="label">ARCH</td>
+          <td>
+            <div class="stacked-bar">
+              <div class="stacked-seg stacked-seg--done" style="width: 75%;">75</div>
+              <div class="stacked-seg stacked-seg--progress" style="width: 15%;">15</div>
+              <div class="stacked-seg stacked-seg--open" style="width: 8%;"></div>
+              <div class="stacked-seg stacked-seg--blocked" style="width: 2%;"></div>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td class="label">STRUCT</td>
+          <td>
+            <div class="stacked-bar">
+              <div class="stacked-seg stacked-seg--done" style="width: 90%;">90</div>
+              <div class="stacked-seg stacked-seg--progress" style="width: 8%;"></div>
+              <div class="stacked-seg stacked-seg--open" style="width: 2%;"></div>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td class="label">MEP</td>
+          <td>
+            <div class="stacked-bar">
+              <div class="stacked-seg stacked-seg--done" style="width: 60%;">60</div>
+              <div class="stacked-seg stacked-seg--progress" style="width: 25%;">25</div>
+              <div class="stacked-seg stacked-seg--open" style="width: 10%;">10</div>
+              <div class="stacked-seg stacked-seg--blocked" style="width: 5%;">5</div>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td class="label">IT / AV</td>
+          <td>
+            <div class="stacked-bar">
+              <div class="stacked-seg stacked-seg--done" style="width: 45%;">45</div>
+              <div class="stacked-seg stacked-seg--progress" style="width: 30%;">30</div>
+              <div class="stacked-seg stacked-seg--open" style="width: 20%;">20</div>
+              <div class="stacked-seg stacked-seg--blocked" style="width: 5%;">5</div>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td class="label">LDS</td>
+          <td>
+            <div class="stacked-bar">
+              <div class="stacked-seg stacked-seg--done" style="width: 30%;">30</div>
+              <div class="stacked-seg stacked-seg--progress" style="width: 40%;">40</div>
+              <div class="stacked-seg stacked-seg--open" style="width: 25%;">25</div>
+              <div class="stacked-seg stacked-seg--blocked" style="width: 5%;">5</div>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="pg-footer">
+      <span class="dc">SAM-TPL-A4-001 · Rev C02 · TEMPLATE · 2026-05-15 · Samaya Technical Office</span>
+      <span class="ctx">Section 4 · Distributions &amp; Counts</span>
+      <span class="pg-num">p.04 / 06</span>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       PAGE 5 — Matrices & Maps: risk heat-map, sign-off heat-map, hub-spoke
+       ===================================================================== -->
+  <div class="page">
+
+    <div class="pg-header">
+      <span class="proj">Project Code · Document Title · Section Context</span>
+      <span class="rev">Rev C02 · 2026-05-15</span>
+    </div>
+
+    <h1>5. Matrices &amp; Maps</h1>
+
+    <div class="row-2">
+      <!-- RISK HEAT-MAP 5x5 -->
+      <div>
+        <div class="banner">
+          <b>5.1 Risk Heat-Map (5×5)</b>
+          <span class="hint">likelihood × severity · 8 risks plotted (R1–R8)</span>
+        </div>
+        <div class="heat-wrap">
+          <div class="heat-y-axis">SEVERITY →</div>
+          <div class="heat-grid">
+            <!-- Row 1 (severity 5 = top) -->
+            <div class="heat-cell heat-y">5</div>
+            <div class="heat-cell heat-cell--med"></div>
+            <div class="heat-cell heat-cell--high"></div>
+            <div class="heat-cell heat-cell--crit"><div class="heat-dot">R1</div></div>
+            <div class="heat-cell heat-cell--crit"><div class="heat-dot">R2</div></div>
+            <div class="heat-cell heat-cell--crit"></div>
+
+            <!-- Row 2 (severity 4) -->
+            <div class="heat-cell heat-y">4</div>
+            <div class="heat-cell heat-cell--low"></div>
+            <div class="heat-cell heat-cell--med"><div class="heat-dot">R3</div></div>
+            <div class="heat-cell heat-cell--high"></div>
+            <div class="heat-cell heat-cell--crit"><div class="heat-dot">R4</div></div>
+            <div class="heat-cell heat-cell--crit"></div>
+
+            <!-- Row 3 (severity 3) -->
+            <div class="heat-cell heat-y">3</div>
+            <div class="heat-cell heat-cell--low"></div>
+            <div class="heat-cell heat-cell--low"><div class="heat-dot">R5</div></div>
+            <div class="heat-cell heat-cell--med"></div>
+            <div class="heat-cell heat-cell--high"><div class="heat-dot">R6</div></div>
+            <div class="heat-cell heat-cell--high"></div>
+
+            <!-- Row 4 (severity 2) -->
+            <div class="heat-cell heat-y">2</div>
+            <div class="heat-cell heat-cell--low"></div>
+            <div class="heat-cell heat-cell--low"></div>
+            <div class="heat-cell heat-cell--low"><div class="heat-dot">R7</div></div>
+            <div class="heat-cell heat-cell--med"></div>
+            <div class="heat-cell heat-cell--med"></div>
+
+            <!-- Row 5 (severity 1) -->
+            <div class="heat-cell heat-y">1</div>
+            <div class="heat-cell heat-cell--low"></div>
+            <div class="heat-cell heat-cell--low"></div>
+            <div class="heat-cell heat-cell--low"><div class="heat-dot">R8</div></div>
+            <div class="heat-cell heat-cell--low"></div>
+            <div class="heat-cell heat-cell--med"></div>
+
+            <!-- X axis labels -->
+            <div class="heat-cell heat-x"></div>
+            <div class="heat-cell heat-x">1</div>
+            <div class="heat-cell heat-x">2</div>
+            <div class="heat-cell heat-x">3</div>
+            <div class="heat-cell heat-x">4</div>
+            <div class="heat-cell heat-x">5</div>
+          </div>
+        </div>
+        <div style="font-family: 'Menlo', monospace; font-size: 0.4rem; color: var(--text-muted); text-align: center; letter-spacing: 0.06em; text-transform: uppercase; margin-top: 2px;">← Likelihood →</div>
+        <div class="heat-legend">
+          <span class="item"><span class="sw" style="background: #DCFCE7;"></span>Low</span>
+          <span class="item"><span class="sw" style="background: #FEF3C7;"></span>Med</span>
+          <span class="item"><span class="sw" style="background: #FED7AA;"></span>High</span>
+          <span class="item"><span class="sw" style="background: #FEE2E2;"></span>Critical</span>
+        </div>
+      </div>
+
+      <!-- HUB-AND-SPOKE -->
+      <div>
+        <div class="banner">
+          <b>5.2 Coordination Hub-and-Spoke</b>
+          <span class="hint">SC-08 Graphics at centre · 6 adjacent subs · red = critical interface</span>
+        </div>
+        <svg class="hub-spoke" viewBox="0 0 200 200" aria-hidden="true">
+          <!-- Spoke lines first (so circles draw on top) -->
+          <line class="spoke-line spoke-line--critical" x1="100" y1="100" x2="100" y2="20"/>
+          <line class="spoke-line" x1="100" y1="100" x2="169" y2="60"/>
+          <line class="spoke-line spoke-line--critical" x1="100" y1="100" x2="169" y2="140"/>
+          <line class="spoke-line" x1="100" y1="100" x2="100" y2="180"/>
+          <line class="spoke-line spoke-line--critical" x1="100" y1="100" x2="31" y2="140"/>
+          <line class="spoke-line" x1="100" y1="100" x2="31" y2="60"/>
+
+          <!-- Outer nodes -->
+          <circle class="node node--critical" cx="100" cy="20" r="14"/>
+          <text x="100" y="22" text-anchor="middle">SC-06</text>
+          <text x="100" y="6" text-anchor="middle" style="font-size: 5px; fill: #64748B; text-transform: none;">Joinery</text>
+
+          <circle class="node" cx="169" cy="60" r="14"/>
+          <text x="169" y="62" text-anchor="middle">SC-04</text>
+          <text x="169" y="84" text-anchor="middle" style="font-size: 5px; fill: #64748B; text-transform: none;">MEP</text>
+
+          <circle class="node node--critical" cx="169" cy="140" r="14"/>
+          <text x="169" y="142" text-anchor="middle">SC-02</text>
+          <text x="169" y="164" text-anchor="middle" style="font-size: 5px; fill: #64748B; text-transform: none;">Lighting</text>
+
+          <circle class="node" cx="100" cy="180" r="14"/>
+          <text x="100" y="182" text-anchor="middle">SC-10</text>
+          <text x="100" y="198" text-anchor="middle" style="font-size: 5px; fill: #64748B; text-transform: none;">AV / IT</text>
+
+          <circle class="node node--critical" cx="31" cy="140" r="14"/>
+          <text x="31" y="142" text-anchor="middle">SC-09</text>
+          <text x="31" y="164" text-anchor="middle" style="font-size: 5px; fill: #64748B; text-transform: none;">Showcase</text>
+
+          <circle class="node" cx="31" cy="60" r="14"/>
+          <text x="31" y="62" text-anchor="middle">SC-05</text>
+          <text x="31" y="84" text-anchor="middle" style="font-size: 5px; fill: #64748B; text-transform: none;">Acoustic</text>
+
+          <!-- Hub (centre) -->
+          <circle class="node hub" cx="100" cy="100" r="22"/>
+          <text class="center-label" x="100" y="98" text-anchor="middle">SC-08</text>
+          <text class="center-label" x="100" y="108" text-anchor="middle" style="font-size: 5px;">GRAPHICS</text>
+        </svg>
+        <div class="chart-legend" style="justify-content: center;">
+          <span class="item"><span class="sw" style="background: var(--text-muted);"></span>Standard</span>
+          <span class="item"><span class="sw" style="background: var(--fail);"></span>Critical interface</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIGN-OFF HEAT-MAP / MATRIX -->
+    <div class="banner">
+      <b>5.3 Sign-Off Heat-Map (owners × stages)</b>
+      <span class="hint">R = required signature · — = N/A · ★ = blocker</span>
+    </div>
+    <table class="signoff-table">
+      <thead>
+        <tr>
+          <th style="width: 22%; text-align: left;">Owner</th>
+          <th>G0 Brief</th>
+          <th>G2 Concept</th>
+          <th>G3 Dev'd</th>
+          <th>G4 Tech</th>
+          <th>G5 Const</th>
+          <th>G6 H/over</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>MoC (Authority)</td>
+          <td class="raci-A signoff-mark">R</td>
+          <td class="raci-A signoff-mark">R</td>
+          <td class="raci-C signoff-mark">C</td>
+          <td class="raci-A signoff-mark">R</td>
+          <td class="raci-I">—</td>
+          <td class="raci-A signoff-mark">R</td>
+        </tr>
+        <tr>
+          <td>PMC (ACE)</td>
+          <td class="raci-A signoff-mark">R</td>
+          <td class="raci-A signoff-mark">R</td>
+          <td class="raci-A signoff-mark">R</td>
+          <td class="raci-A signoff-mark">R</td>
+          <td class="raci-A signoff-mark">R</td>
+          <td class="raci-A signoff-mark">R</td>
+        </tr>
+        <tr>
+          <td>Consultant (CG)</td>
+          <td class="raci-C signoff-mark">C</td>
+          <td class="raci-A signoff-mark">R</td>
+          <td class="raci-A signoff-mark">R</td>
+          <td class="raci-A signoff-mark">R</td>
+          <td class="raci-C signoff-mark">C</td>
+          <td class="raci-C signoff-mark">C</td>
+        </tr>
+        <tr>
+          <td>Lead Designer (NRS)</td>
+          <td class="raci-C signoff-mark">C</td>
+          <td class="raci-A signoff-mark">R</td>
+          <td class="raci-A signoff-mark">R</td>
+          <td class="raci-A signoff-mark">R</td>
+          <td class="raci-A signoff-mark">R</td>
+          <td class="raci-C signoff-mark">C</td>
+        </tr>
+        <tr>
+          <td>Main Contractor (Samaya)</td>
+          <td class="raci-I">—</td>
+          <td class="raci-C signoff-mark">C</td>
+          <td class="raci-A signoff-mark">R</td>
+          <td class="raci-A signoff-mark">R</td>
+          <td class="raci-A signoff-mark">R</td>
+          <td class="raci-A signoff-mark">R</td>
+        </tr>
+        <tr>
+          <td>Civil Defence</td>
+          <td class="raci-I">—</td>
+          <td class="raci-I">—</td>
+          <td class="raci-C signoff-mark">C</td>
+          <td class="raci-A signoff-mark" style="background: var(--fail);">★</td>
+          <td class="raci-A signoff-mark">R</td>
+          <td class="raci-A signoff-mark">R</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="pg-footer">
+      <span class="dc">SAM-TPL-A4-001 · Rev C02 · TEMPLATE · 2026-05-15 · Samaya Technical Office</span>
+      <span class="ctx">Section 5 · Matrices &amp; Maps</span>
+      <span class="pg-num">p.05 / 06</span>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       PAGE 6 — Geometric / Specialized: tier zones, dimension, radar
+       ===================================================================== -->
+  <div class="page">
+
+    <div class="pg-header">
+      <span class="proj">Project Code · Document Title · Section Context</span>
+      <span class="rev">Rev C02 · 2026-05-15</span>
+    </div>
+
+    <h1>6. Geometric &amp; Specialized Diagrams</h1>
+
+    <div class="row-2">
+      <!-- TIER ZONES (concentric) -->
+      <div>
+        <div class="banner">
+          <b>6.1 Tier Zones (concentric handling envelope)</b>
+          <span class="hint">distance-based tier classification around exhibit</span>
+        </div>
+        <svg class="tier-zones" viewBox="0 0 200 200" aria-hidden="true">
+          <!-- Outer zone C (public) -->
+          <circle class="zone-c" cx="100" cy="100" r="90"/>
+          <!-- Mid zone B (standard care) -->
+          <circle class="zone-b" cx="100" cy="100" r="62"/>
+          <!-- Inner zone A (critical) -->
+          <circle class="zone-a" cx="100" cy="100" r="34"/>
+          <!-- Object at centre -->
+          <rect class="object" x="92" y="92" width="16" height="16" rx="1"/>
+
+          <!-- Labels -->
+          <text class="tier-label" x="100" y="20" text-anchor="middle">Zone C · Public</text>
+          <text x="100" y="29" text-anchor="middle" style="font-size: 5px; text-transform: none;">> 2000mm</text>
+
+          <text class="tier-label" x="100" y="47" text-anchor="middle">Zone B · Standard</text>
+          <text x="100" y="56" text-anchor="middle" style="font-size: 5px; text-transform: none;">500–2000mm</text>
+
+          <text class="tier-label" x="100" y="75" text-anchor="middle">Zone A · Critical</text>
+          <text x="100" y="84" text-anchor="middle" style="font-size: 5px; text-transform: none;">≤ 500mm</text>
+
+          <text x="100" y="105" text-anchor="middle" style="font-size: 5px; fill: #FFFFFF; font-weight: 700;">OBJ</text>
+        </svg>
+      </div>
+
+      <!-- RADAR / SPIDER CHART -->
+      <div>
+        <div class="banner">
+          <b>6.2 KPI Radar (target vs actual)</b>
+          <span class="hint">6 axes · dashed = target · solid = actual</span>
+        </div>
+        <svg class="radar-chart" viewBox="-25 -10 250 220" aria-hidden="true">
+          <!--
+            viewBox widened to -25,-10..225,210 so axis-tip labels at
+            x≈184 ("Schedule","Cost") and x≈16 ("Sustain","Stake") fit
+            inside the SVG bounds without clipping. Hub stays at (100,100)
+            which is the geometric centre of the widened viewport.
+
+            6 axes at 60° intervals around centre (100,100).
+            Radii: 30 (web ring 1), 60 (ring 2), 90 (ring 3 = max).
+            Axis tips (for r=90):
+              0°  (top)        : (100, 10)
+              60°              : (177.94, 55)
+              120°             : (177.94, 145)
+              180° (bottom)    : (100, 190)
+              240°             : (22.06, 145)
+              300°             : (22.06, 55)
+          -->
+          <!-- Concentric web -->
+          <polygon class="web" points="100,70 126,85 126,115 100,130 74,115 74,85"/>
+          <polygon class="web" points="100,40 152.6,70 152.6,130 100,160 47.4,130 47.4,70"/>
+          <polygon class="web" points="100,10 177.94,55 177.94,145 100,190 22.06,145 22.06,55"/>
+
+          <!-- Axis lines -->
+          <line class="axis" x1="100" y1="100" x2="100" y2="10"/>
+          <line class="axis" x1="100" y1="100" x2="177.94" y2="55"/>
+          <line class="axis" x1="100" y1="100" x2="177.94" y2="145"/>
+          <line class="axis" x1="100" y1="100" x2="100" y2="190"/>
+          <line class="axis" x1="100" y1="100" x2="22.06" y2="145"/>
+          <line class="axis" x1="100" y1="100" x2="22.06" y2="55"/>
+
+          <!--
+            Target polygon (uniform 85% of max on all axes):
+              0°  : (100, 23.5)   = (100, 100 - 90*0.85)
+              60° : (166.21, 61.75)
+              120°: (166.21, 138.25)
+              180°: (100, 176.5)
+              240°: (33.79, 138.25)
+              300°: (33.79, 61.75)
+          -->
+          <polygon class="target" points="100,23.5 166.21,61.75 166.21,138.25 100,176.5 33.79,138.25 33.79,61.75"/>
+
+          <!--
+            Actual polygon (varied values):
+              Quality 90%       → (100, 19)
+              Schedule 70%      → (154.56, 68.5)
+              Cost 60%          → (146.76, 127)
+              Safety 95%        → (100, 185.5)
+              Sustainability 55%→ (47.07, 124.75)
+              Stakeholder 75%   → (41.55, 66.25)
+          -->
+          <polygon class="actual" points="100,19 154.56,68.5 146.76,127 100,185.5 47.07,124.75 41.55,66.25"/>
+
+          <!-- Axis labels -->
+          <text x="100" y="6" text-anchor="middle">Quality</text>
+          <text x="184" y="55" text-anchor="start">Schedule</text>
+          <text x="184" y="148" text-anchor="start">Cost</text>
+          <text x="100" y="199" text-anchor="middle">Safety</text>
+          <text x="16" y="148" text-anchor="end">Sustain</text>
+          <text x="16" y="55" text-anchor="end">Stake</text>
+        </svg>
+        <div class="chart-legend" style="justify-content: center;">
+          <span class="item"><span class="sw" style="background: var(--secondary);"></span>Target</span>
+          <span class="item"><span class="sw" style="background: var(--primary);"></span>Actual</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- DIMENSION / DATUM DIAGRAM -->
+    <div class="banner">
+      <b>6.3 Dimension &amp; Datum Diagram (showcase, plan)</b>
+      <span class="hint">overall sizes · datum point at A · tolerances per spec</span>
+    </div>
+    <svg class="dim-diagram" viewBox="0 -5 360 195" aria-hidden="true">
+      <!-- viewBox widened to width=360 + top buffer (-5) so the right-side
+           depth label ("D = 600" at x≥325 with text-anchor=start, ending
+           near x=353) and the top width-dim text (top at y≈29) fit
+           comfortably inside the SVG bounds without clipping. -->
+      <!-- Object: showcase plan (2400×600 → drawn 240×60) -->
+      <rect class="object" x="50" y="60" width="240" height="60" rx="1"/>
+
+      <!-- Width dimension (top) -->
+      <line class="dim-line" x1="50" y1="60" x2="50" y2="35"/>
+      <line class="dim-line" x1="290" y1="60" x2="290" y2="35"/>
+      <line class="dim-line" x1="50" y1="40" x2="290" y2="40"/>
+      <polygon class="dim-arrow" points="50,40 56,37 56,43"/>
+      <polygon class="dim-arrow" points="290,40 284,37 284,43"/>
+      <text class="dim-value" x="170" y="34" text-anchor="middle">W = 2400 mm</text>
+      <text x="170" y="44" text-anchor="middle" style="fill: #64748B; font-size: 5px;">±2 mm</text>
+
+      <!-- Depth dimension (right) -->
+      <line class="dim-line" x1="290" y1="60" x2="320" y2="60"/>
+      <line class="dim-line" x1="290" y1="120" x2="320" y2="120"/>
+      <line class="dim-line" x1="315" y1="60" x2="315" y2="120"/>
+      <polygon class="dim-arrow" points="315,60 312,66 318,66"/>
+      <polygon class="dim-arrow" points="315,120 312,114 318,114"/>
+      <text class="dim-value" x="325" y="92" text-anchor="start">D = 600</text>
+      <text x="325" y="101" text-anchor="start" style="fill: #64748B; font-size: 5px;">±1 mm</text>
+
+      <!-- Datum point at A (bottom-left) -->
+      <polygon class="datum-tri" points="50,120 44,132 56,132"/>
+      <circle cx="50" cy="120" r="2" fill="#FFFFFF" stroke="#0F172A" stroke-width="1"/>
+      <text class="datum-label" x="50" y="143" text-anchor="middle">DATUM A</text>
+      <text x="50" y="152" text-anchor="middle" style="fill: #64748B; font-size: 5px;">0,0,0 reference</text>
+
+      <!-- Height callout (front view note) -->
+      <rect x="155" y="78" width="30" height="24" fill="none" stroke="#64748B" stroke-width="0.5" stroke-dasharray="2 1"/>
+      <text x="170" y="93" text-anchor="middle" style="fill: #FFFFFF; font-size: 5px;">vitrine</text>
+      <text x="170" y="100" text-anchor="middle" style="fill: #FFFFFF; font-size: 5px;">object area</text>
+
+      <!-- Centre marker -->
+      <line class="dim-line" x1="170" y1="60" x2="170" y2="120" stroke-dasharray="3 1.5"/>
+      <text class="dim-value" x="170" y="170" text-anchor="middle">CL (centre line)</text>
+    </svg>
+
+    <div class="pg-footer">
+      <span class="dc">SAM-TPL-A4-001 · Rev C02 · TEMPLATE · 2026-05-15 · Samaya Technical Office</span>
+      <span class="ctx">Section 6 · Geometric &amp; Specialized</span>
+      <span class="pg-num">p.06 / 06</span>
+    </div>
+  </div>
+
+</body>
+</html>
